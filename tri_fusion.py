@@ -41,24 +41,29 @@ def comparer_generique(e1,e2,cle=None):
 
 
 def comparer_ids(e1,e2) :
-    """ TODO: Comparer deux jeux à partir de leur champ id_jeu """ 
+    return comparer_generique(e1,e2,"id_jeu")
 
 def comparer_annees(e1,e2) : 
-    """ TODO: Comparer deux jeux à partir de leur champ annee """
+    comparer_generique(e1,e2,"annee")
 
 def comparer_mois(e1,e2) : 
-    """ TODO: Comparer deux jeux à partir de leur champ mois """
+    return comparer_generique(e1,e2,"mois")
 
 def comparer_noms(e1,e2) : 
     """ TODO: Comparer deux jeux à partir de leur champ nom_jeu """
     nom1 = e1["nom_jeu"].lower()
     nom2 = e2["nom_jeu"].lower()
+    return comparer_generique(nom1,nom2)
     
 ################# TRI FUSION DE LISTES PYTHON ################# 
 
 def est_triee(L,fn_comparaison):
     """ TODO: renvoie True si L (liste python) est triée par ordre croissant du point de vue de la fonction de comparaison utilisée """
-    return False
+    n=len(L)
+    for i in range(1,n):
+        if fn_comparaison(L[i-1]-L[i])>0:
+            return False
+    return True
         
 def tri_fusion(T, debut, fin,fn_comparaison): 
     # TODO : rien à faire
@@ -97,7 +102,11 @@ def fusionner(T, d, m, f,fn_comparaison):
 def liste_est_triee(L,fn_comparaison):
     """ TODO: renvoie True si L (liste chainee) est triée par ordre croissant 
     du point de vue de la fonction de comparaison utilisée """
-    return False
+    cellule=L.tete 
+    while cellule is not None and cellule.suivant is not None : 
+        if fn_comparaison(cellule.valeur,cellule.suivant.valeur)>0:
+            return False
+    return True 
 
 def creer_liste_chainee(L, nom, fn_legende, fn_data) :
     """ Insère les éléments d'une liste python dans une liste chainée, en gardant le même ordre. 
@@ -158,21 +167,25 @@ def fusionner_listes_chainees_rec(cell1,cell2,fn_comparaison):
     global nb_affectations_listes
 
     # ordre de récurrence ?
+    # cas de base ? (une liste est vide l'autre est triée)
+    if cell1 is None:
+        return cell2
+    if cell2 is None:
+        return cell1
+    # cas de général ?
+    nb_comparaison_listes+=1
+    if fn_comparaison(cell1.valeur,cell2.valeur)<=0:
+        cell1.suivant=fusionner_listes_chainees_rec(cell1.suivant,cell2,fn_comparaison)
+        nb_affectations_listes+=1
+        return cell1
+    else:
+        cell2.suivant=fusionner_listes_chainees_rec(cell1,cell2.suivant,fn_comparaison)
+        nb_affectations_listes+=1
+        return cell2
 
-    # cas de base ?
+   
 
-    # cas général ? 
-
-    # TODO : Code à supprimer ! 
-    # En attendant le code, on fusionne sans organiser quoi que ce soit... 
-    fin1 = cell1
-    if fin1 is not None: 
-        while fin1.suivant is not None:
-            fin1 = fin1.suivant
-    fin1.suivant = cell2
-    # Fin code à supprimer ! 
-
-    return cell1
+    
 
 
 def fusionner_listes_chainees(cell1, cell2,fn_comparaison):
@@ -183,13 +196,35 @@ def fusionner_listes_chainees(cell1, cell2,fn_comparaison):
     global nb_affectations_listes
 
     # TODO : Code à supprimer ! 
-    # En attendant le code, on fusionne sans organiser quoi que ce soit... 
-    fin1 = cell1
-    if fin1 is not None: 
-        while fin1.suivant is not None:
-            fin1 = fin1.suivant
-    fin1.suivant = cell2
-    # Fin code à supprimer ! 
+    
+    if cell1 is None:
+        return cell2
+    if cell2 is None:
+        return cell1
+    if fn_comparaison(cell1.valeur,cell2.valeur)>0:
+        cell1,cell2=cell2,cell1
+    courant1=cell1.suivant
+    courant2=cell2
+    fin=cell1
+
+    
+    while courant1 is not None and courant2 is not None:
+        nb_comparaison_listes+=1
+        if fn_comparaison(courant1.valeur,courant2.valeur)<=0:
+            fin.suivant=courant1
+            fin=courant1
+            courant1=courant1.suivant
+        else:
+            suivant=courant2.suivant
+            fin.suivant=courant2
+            fin=courant2
+            courant2=suivant
+        nb_affectations_listes+=1'
+    if courant1 is not None:
+        fin.suivant=courant1
+    else:
+        fin.suivant=courant2
+    nb_affectations_listes+=1
 
     return cell1
 
